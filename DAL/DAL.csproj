@@ -5,6 +5,9 @@
 <Nullable>enable</Nullable>
 </PropertyGroup>
 <ItemGroup>
+  <PackageReference Include="MySqlConnector" Version="2.6.1" />
+</ItemGroup>
+<ItemGroup>
 <ProjectReference Include="../Model/Model.csproj" />
 </ItemGroup>
 </Project>
