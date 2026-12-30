@@ -1,9 +1,10 @@
 namespace Model;
 
-public class Uye
+public class Uye : TemelVarlik
 {
-    public int Id { get; set; }
     public string AdSoyad { get; set; } = "";
+
     public string Bolum { get; set; } = "";
+
     public bool Aktif { get; set; }
 }
