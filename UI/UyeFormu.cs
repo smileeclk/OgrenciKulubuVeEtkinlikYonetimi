@@ -1,5 +1,6 @@
 using BLL;
 using Model;
+using System.Linq;
 
 namespace UI;
 
@@ -9,40 +10,77 @@ public partial class UyeFormu : Form
 
     private int secilenId = 0;
 
+    private List<Uye> tumUyeler = new List<Uye>();
+
     public UyeFormu()
     {
         InitializeComponent();
         ListeyiYenile();
     }
 
+    // Üyeleri veritabanından getirir
     private void ListeyiYenile()
     {
         try
         {
-            tablo.DataSource = servis.Listele(chkAktif.Checked);
+            tumUyeler = servis.Listele(false);
 
-            tablo.Columns["AdSoyad"].HeaderText = "Ad Soyad";
-            tablo.Columns["Bolum"].HeaderText = "Bölüm";
-
-            lblSayi.Text = "Üye Sayısı: " + tablo.Rows.Count;
-
-            Temizle();
+            Filtrele();
         }
         catch (Exception)
         {
-            MessageBox.Show("Liste yüklenemedi. VPN bağlantınızı kontrol edin.");
+            MessageBox.Show(
+                "Liste yüklenemedi. VPN bağlantınızı kontrol edin.");
         }
     }
 
+    // Arama ve aktif üye filtresi
+    private void Filtrele()
+    {
+        string aranan = txtAra.Text.Trim();
+
+        List<Uye> sonuc = tumUyeler
+            .Where(u => !chkAktif.Checked || u.Aktif)
+            .Where(u =>
+                u.AdSoyad.Contains(aranan,
+                    StringComparison.CurrentCultureIgnoreCase)
+                ||
+                u.Bolum.Contains(aranan,
+                    StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+
+        tablo.DataSource = sonuc;
+        tablo.Columns["Id"].DisplayIndex = 0;
+
+        tablo.Columns["Id"].HeaderText = "ID";
+        tablo.Columns["AdSoyad"].HeaderText = "Ad Soyad";
+        tablo.Columns["Bolum"].HeaderText = "Bölüm";
+        tablo.Columns["Aktif"].HeaderText = "Aktif";
+
+        tablo.Columns["Id"].FillWeight = 40;
+        tablo.Columns["AdSoyad"].FillWeight = 150;
+        tablo.Columns["Bolum"].FillWeight = 120;
+        tablo.Columns["Aktif"].FillWeight = 60;
+
+        lblSayi.Text = "Üye Sayısı: " + sonuc.Count;
+
+        Temizle();
+    }
+
+    // Bilgi giriş alanlarını temizler
     private void Temizle()
     {
         txtAdSoyad.Clear();
         txtBolum.Clear();
+
         chkUyeAktif.Checked = true;
+
         secilenId = 0;
+
         tablo.ClearSelection();
     }
 
+    // Üye ekleme
     private void btnEkle_Click(object? sender, EventArgs e)
     {
         try
@@ -55,7 +93,11 @@ public partial class UyeFormu : Form
 
             servis.Ekle(uye);
 
-            MessageBox.Show("Üye başarıyla eklendi.");
+            MessageBox.Show(
+                "Üye başarıyla eklendi.",
+                "Bilgi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
 
             ListeyiYenile();
         }
@@ -65,10 +107,17 @@ public partial class UyeFormu : Form
         }
     }
 
+    // Üye güncelleme
     private void btnGuncelle_Click(object? sender, EventArgs e)
     {
         try
         {
+            if (secilenId == 0)
+            {
+                MessageBox.Show("Lütfen bir üye seçiniz.");
+                return;
+            }
+
             Uye uye = new Uye();
 
             uye.Id = secilenId;
@@ -78,7 +127,11 @@ public partial class UyeFormu : Form
 
             servis.Guncelle(uye);
 
-            MessageBox.Show("Üye başarıyla güncellendi.");
+            MessageBox.Show(
+                "Üye başarıyla güncellendi.",
+                "Bilgi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
 
             ListeyiYenile();
         }
@@ -88,6 +141,7 @@ public partial class UyeFormu : Form
         }
     }
 
+    // Üye silme
     private void btnSil_Click(object? sender, EventArgs e)
     {
         try
@@ -120,18 +174,32 @@ public partial class UyeFormu : Form
         }
     }
 
+    // Temizle butonu
     private void btnTemizle_Click(object? sender, EventArgs e)
     {
         Temizle();
+
+        txtAra.Clear();
+        chkAktif.Checked = false;
     }
 
-    private void chkAktif_CheckedChanged(object? sender, EventArgs e)
+    // Aktif üye filtresi
+    private void chkAktif_CheckedChanged(
+        object? sender, EventArgs e)
     {
-        ListeyiYenile();
+        Filtrele();
     }
 
-    private void tablo_CellClick(object? sender,
-        DataGridViewCellEventArgs e)
+    // Anlık üye arama
+    private void txtAra_TextChanged(
+        object? sender, EventArgs e)
+    {
+        Filtrele();
+    }
+
+    // Tablodan üye seçme
+    private void tablo_CellClick(
+        object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0)
         {
@@ -140,7 +208,8 @@ public partial class UyeFormu : Form
 
         DataGridViewRow satir = tablo.Rows[e.RowIndex];
 
-        secilenId = Convert.ToInt32(satir.Cells["Id"].Value);
+        secilenId = Convert.ToInt32(
+            satir.Cells["Id"].Value);
 
         txtAdSoyad.Text =
             Convert.ToString(satir.Cells["AdSoyad"].Value);
