@@ -36,6 +36,8 @@ public partial class BasvuruFormu : Form
 
             // Başvuruları listeleme
             tablo.DataSource = servis.Listele();
+            tablo.Columns["Id"].DisplayIndex = 0;
+            tablo.Columns["Id"].HeaderText = "ID";
 
             tablo.Columns["UyeId"].Visible = false;
             tablo.Columns["EtkinlikId"].Visible = false;
