@@ -1,28 +1,37 @@
 # Öğrenci Kulübü ve Etkinlik Yönetimi
 
-G11 · İsmail Hakkı Çalık
+**G11 · İsmail Hakkı Çalık · IYZ2209**  
+[Proje panosu](https://github.com/users/smileeclk/projects/1/views/1) · [Proje raporu ve şemalar](docs/Proje_Raporu.pdf) · [Bireysel katkı](docs/Katki.md)
 
-Kulüp yöneticisinin üyeleri listelemesi, etkinlik oluşturması ve başvuruları takip etmesi amaçlanıyor.
-İlk sürümde örnek üye listesi ve aktif üye filtresi çalışır. Veriler geçicidir.
+Kulüp yöneticisi üyeleri ve etkinlikleri düzenler, başvuru alır ve iptal eder. Ana sayfada kayıt sayıları ile bugün ve sonraki günlerin etkinlikleri görünür.
 
-## Çalıştırma
-Windows üzerinde Visual Studio 2026, .NET masaüstü geliştirme iş yükü ve .NET 8 SDK gerekir.
-Kulup.sln dosyasını açın. UI projesini başlangıç projesi seçip F5 ile çalıştırın.
-Bu sürüm MySQL gerektirmez.
+## Kurulum
 
-## Kodun akışı
-- Model projesindeki Uye, Etkinlik ve Basvuru sınıfları verileri tanımlar. Basvuru, üye ve etkinlik kimliklerini birlikte tutar.
-- UI içinde UyeFormu, kutunun seçili olup olmadığını UyeServisi sınıfına iletir.
-- BLL içinde UyeServisi, DAL içindeki UyeDeposu sınıfından üyeleri alır. Filtre açıksa foreach ile üyeleri gezer ve aktif olanları yeni listeye ekler.
-- Form dönen listeyi tabloda gösterir.
+1. Windows üzerinde Visual Studio'ya **.NET masaüstü geliştirme** iş yükünü ve .NET 8 SDK'yı kurun. Uygulama C# Windows Forms, MySQL 8.0 (8.0.46 ile kullanıldı) ve NuGet üzerinden MySqlConnector 2.6.1 kullanır.
+2. Üniversite sunucusu için gerekli VPN bağlantısını açın. MySQL hesabınıza ait boş `db_<kullanıcı>` veritabanını seçin. Tabloları oluşturmak için [Kurulum.sql](Database/Kurulum.sql) dosyasını çalıştırın. Mevcut kurulu veritabanında bu adımı atlayın.
+3. Boş kurulumda isteğe bağlı olarak [OrnekVeriler.sql](Database/OrnekVeriler.sql) dosyasını **bir kez** çalıştırın. Beş üye ve üç etkinlik ekler. Tekrar çalıştırırsanız kayıtlar çoğalır. Etkinlik tarihleri geçmişse ana sayfada görmek için ileri tarihli örnek bir etkinlik ekleyin.
+4. Windows'ta **Hesabınız için ortam değişkenlerini düzenleyin** ekranını açın. Kullanıcı değişkenlerine aşağıdaki dört değeri ekleyin. [Boş örnek](docs/Ortam.example.txt) yalnızca alan adlarını gösterir, uygulama dosyayı okumaz.
 
-## Kontrol
-İlk açılışta üç üye görünmeli. Sadece aktif üyeler seçildiğinde Deniz ve Ada kalmalı.
-İşaret kaldırıldığında Ege tekrar görünmeli.
+| Değişken | Değer |
+|---|---|
+| `KULUP_SUNUCU` | Yetkili MySQL sunucusunun adresi |
+| `KULUP_PORT` | MySQL bağlantı portu (phpMyAdmin web portundan farklıdır) |
+| `KULUP_KULLANICI` | MySQL kullanıcı adı, db_ öneki olmadan |
+| `KULUP_SIFRE` | MySQL parolası |
 
-## Planlanan başvuru kuralları
-1. Bir kişilik atölyeye Deniz kaydolduğunda Ada'nın başvurusu reddedilir.
-2. Yer olsa bile Deniz aynı etkinliğe ikinci kez kaydolamaz.
+5. Visual Studio'yu tamamen kapatıp açın. `Kulup.sln` çözümünü açın, NuGet paketlerini geri yükleyin, UI projesini başlangıç projesi seçin. Ctrl+Shift+B ile derleyin ve F5 ile çalıştırın.
 
-## Kaynaklar
-NYP 11. hafta Emanet örneği katman ayrımı için incelendi. İlk çözüm, örnek kod ve filtre kontrolü OpenAI Codex desteğiyle hazırlandı.
+## Kullanım
+
+- **Üyeler** ekranında ad ve bölüm girerek aktif bir örnek üye ekleyin. Arama kutusu ad ve bölümde arar. Satıra tıklayarak bilgileri düzenleyin.
+- **Etkinlikler** ekranında gelecek tarihli, pozitif kontenjanlı bir etkinlik oluşturun. Yaklaşan etkinlik filtresi bugünün tamamını kapsar.
+- **Başvurular** ekranında üyeyi ve etkinliği seçip **Başvuru Yap** düğmesine basın. Yenile ile kalıcılığı kontrol edin. Bir satır seçerek ilgili başvuruyu iptal edebilirsiniz.
+- Pasif üyeler, tekrarlı başvurular ve dolu etkinliğe yeni başvurular engellenir. Bağlantı hatasında VPN'i, ortam değişkenlerini ve tablo adlarını kontrol edin.
+
+## Mimari
+
+UI formları BLL servislerini çağırır. BLL doğrulamaları yürütür, DAL parametreli SQL ile MySQL'e erişir. Model katmanı ortak veri tiplerini içerir. Sınıf ve tablo ilişkileri raporun ikinci sayfasındadır.
+
+## Kaynaklar ve geliştirme desteği
+
+NYP 11. hafta Emanet örneğinden katman ayrımı için yararlanıldı. OpenAI ChatGPT/Codex, kod taslakları, arayüz, test senaryoları ve dokümantasyon için kullanıldı. Uygulama kontrolleri öğrenci tarafından gerçekleştirildi.
